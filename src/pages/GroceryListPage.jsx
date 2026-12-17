@@ -1921,7 +1921,13 @@ export default function GroceryListPage({
     const addedByOther = items.filter(
       (i) => !prevIds.has(i.id) && i.addedByUid !== user?.uid,
     );
-    if (addedByOther.length && Notification.permission === "granted") {
+    // `Notification` doesn't exist in some browsers (e.g. iOS Safari outside
+    // an installed PWA), so check for it before touching .permission.
+    if (
+      addedByOther.length &&
+      typeof Notification !== "undefined" &&
+      Notification.permission === "granted"
+    ) {
       const by = addedByOther[0].addedBy;
       const names = addedByOther.map((i) => i.name).join(", ");
       const payload = {
