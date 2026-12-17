@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { useMealPlan } from "../hooks/useMealPlan";
 import { useRecipes } from "../hooks/useRecipes";
+import { COLORS, pageShell, headerBar } from "../lib/theme";
+import BottomNav from "../components/BottomNav";
 
 // ── Date helpers ───────────────────────────────────────────
 
@@ -68,18 +70,18 @@ function MealItem({ meal, onTap }) {
       style={{ display: "flex", alignItems: "center", gap: 10, padding: "7px 10px",
         background: meal.type === "recipe" ? "#f8fcfe" : "#fafafa",
         borderRadius: 8,
-        border: `1px solid ${meal.type === "recipe" ? "#c8e8f5" : "#ececec"}`,
+        border: `1px solid ${meal.type === "recipe" ? COLORS.brandBorder : "#ececec"}`,
         marginBottom: 6, cursor: "pointer" }}>
       {meal.type === "recipe" && (
         meal.photoUrl
-          ? <img src={meal.photoUrl} alt=""
+          ? <img src={meal.photoUrl} alt="" loading="lazy"
               style={{ width: 34, height: 34, borderRadius: 6, objectFit: "cover", flexShrink: 0 }} />
-          : <div style={{ width: 34, height: 34, borderRadius: 6, background: "#c8e8f5",
+          : <div style={{ width: 34, height: 34, borderRadius: 6, background: COLORS.brandBorder,
               display: "flex", alignItems: "center", justifyContent: "center",
               fontSize: 16, flexShrink: 0 }}>🍽️</div>
       )}
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 13, fontWeight: 600, color: "#1a1a2e",
+        <div style={{ fontSize: 13, fontWeight: 600, color: COLORS.ink,
           overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           {meal.type === "recipe" ? meal.recipeName : meal.description}
         </div>
@@ -108,7 +110,7 @@ function DayCard({ date, meals, onAdd, onMealTap }) {
 
   return (
     <div style={{ background: "#fff", borderRadius: 12, marginBottom: 10,
-      boxShadow: isToday ? "0 0 0 2px #1aaae0" : "0 1px 5px rgba(0,0,0,0.06)",
+      boxShadow: isToday ? `0 0 0 2px ${COLORS.brand}` : "0 1px 5px rgba(0,0,0,0.06)",
       opacity: isPast ? 0.65 : 1 }}>
 
       {/* Day header */}
@@ -117,19 +119,19 @@ function DayCard({ date, meals, onAdd, onMealTap }) {
         borderBottom: dayMeals.length ? "1px solid #f5f5f5" : "none" }}>
         <div style={{ flex: 1 }}>
           <span style={{ fontSize: 14, fontWeight: 800,
-            color: isToday ? "#1aaae0" : "#1a1a2e" }}>
+            color: isToday ? COLORS.brand : COLORS.ink }}>
             {DAY_NAMES[date.getDay()]}
           </span>
-          <span style={{ fontSize: 13, color: isToday ? "#1aaae0" : "#aaa", marginLeft: 7 }}>
+          <span style={{ fontSize: 13, color: isToday ? COLORS.brand : "#aaa", marginLeft: 7 }}>
             {date.getDate()} {MONTH_NAMES[date.getMonth()]}
           </span>
           {isToday && (
             <span style={{ marginLeft: 8, fontSize: 10, fontWeight: 700, color: "#fff",
-              background: "#1aaae0", borderRadius: 20, padding: "2px 7px" }}>TODAY</span>
+              background: COLORS.brand, borderRadius: 20, padding: "2px 7px" }}>TODAY</span>
           )}
         </div>
         <button onClick={() => onAdd(dateStr)}
-          style={{ background: "none", border: "none", color: "#1aaae0",
+          style={{ background: "none", border: "none", color: COLORS.brand,
             fontSize: 24, cursor: "pointer", padding: "0 0 0 10px", lineHeight: 1 }}>+</button>
       </div>
 
@@ -166,7 +168,7 @@ function AddMealPanel({ dateStr, recipes, onAdd, onClose }) {
 
         {/* Title */}
         <div style={{ padding: "18px 20px 10px", flexShrink: 0 }}>
-          <div style={{ fontSize: 16, fontWeight: 800, color: "#1a1a2e" }}>
+          <div style={{ fontSize: 16, fontWeight: 800, color: COLORS.ink }}>
             Add meal — {DAY_FULL[dateObj.getDay()]}
           </div>
           <div style={{ fontSize: 12, color: "#aaa", marginTop: 2 }}>
@@ -181,8 +183,8 @@ function AddMealPanel({ dateStr, recipes, onAdd, onClose }) {
             <button key={t} onClick={() => setTab(t)}
               style={{ flex: 1, padding: "10px 4px", background: "none", border: "none",
                 cursor: "pointer", fontSize: 13, fontWeight: 700, fontFamily: "inherit",
-                color: tab === t ? "#1aaae0" : "#888",
-                borderBottom: tab === t ? "2px solid #1aaae0" : "2px solid transparent" }}>
+                color: tab === t ? COLORS.brand : "#888",
+                borderBottom: tab === t ? `2px solid ${COLORS.brand}` : "2px solid transparent" }}>
               {label}
             </button>
           ))}
@@ -194,7 +196,7 @@ function AddMealPanel({ dateStr, recipes, onAdd, onClose }) {
             <input value={search} onChange={e => setSearch(e.target.value)}
               placeholder="Search recipes…"
               style={{ width: "100%", padding: "9px 14px", borderRadius: 20,
-                border: "1.5px solid #e8e8e8", fontSize: 14, outline: "none",
+                border: `1.5px solid ${COLORS.border}`, fontSize: 14, outline: "none",
                 fontFamily: "inherit", boxSizing: "border-box", marginBottom: 10 }} />
             {filtered.length === 0
               ? <div style={{ textAlign: "center", padding: "30px 0", color: "#ccc", fontSize: 13 }}>
@@ -209,14 +211,14 @@ function AddMealPanel({ dateStr, recipes, onAdd, onClose }) {
                     style={{ display: "flex", alignItems: "center", gap: 12,
                       padding: "10px 6px", borderBottom: "1px solid #f5f5f5", cursor: "pointer" }}>
                     {r.photoUrl
-                      ? <img src={r.photoUrl} alt=""
+                      ? <img src={r.photoUrl} alt="" loading="lazy"
                           style={{ width: 42, height: 42, borderRadius: 8, objectFit: "cover", flexShrink: 0 }} />
                       : <div style={{ width: 42, height: 42, borderRadius: 8, background: "#e8f4fb",
                           display: "flex", alignItems: "center", justifyContent: "center",
                           fontSize: 20, flexShrink: 0 }}>🍽️</div>
                     }
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 14, fontWeight: 600, color: "#1a1a2e",
+                      <div style={{ fontSize: 14, fontWeight: 600, color: COLORS.ink,
                         overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                         {r.name}
                       </div>
@@ -237,14 +239,14 @@ function AddMealPanel({ dateStr, recipes, onAdd, onClose }) {
               placeholder="e.g. Leftovers, Takeaway, BBQ night with the neighbours…"
               rows={3} autoFocus
               style={{ width: "100%", padding: "10px 14px", fontSize: 15,
-                border: "1.5px solid #e8e8e8", borderRadius: 10, outline: "none",
+                border: `1.5px solid ${COLORS.border}`, borderRadius: 10, outline: "none",
                 fontFamily: "inherit", boxSizing: "border-box", resize: "none", lineHeight: 1.5 }} />
             <button onClick={() => {
                 if (description.trim()) onAdd(dateStr, { type: "text", description: description.trim() });
               }}
               disabled={!description.trim()}
               style={{ width: "100%", marginTop: 12, padding: "12px",
-                background: description.trim() ? "#1aaae0" : "#c8e8f5",
+                background: description.trim() ? COLORS.brand : COLORS.brandBorder,
                 color: "#fff", border: "none", borderRadius: 10, fontWeight: 700,
                 fontSize: 14, cursor: description.trim() ? "pointer" : "default",
                 fontFamily: "inherit" }}>
@@ -276,11 +278,11 @@ function MealOptionsSheet({ meal, weekDates, onMove, onUpdate, onDelete, onClose
             meal.photoUrl
               ? <img src={meal.photoUrl} alt=""
                   style={{ width: 44, height: 44, borderRadius: 8, objectFit: "cover", flexShrink: 0 }} />
-              : <div style={{ width: 44, height: 44, borderRadius: 8, background: "#c8e8f5",
+              : <div style={{ width: 44, height: 44, borderRadius: 8, background: COLORS.brandBorder,
                   display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, flexShrink: 0 }}>🍽️</div>
           )}
           <div>
-            <div style={{ fontSize: 14, fontWeight: 700, color: "#1a1a2e" }}>
+            <div style={{ fontSize: 14, fontWeight: 700, color: COLORS.ink }}>
               {meal.type === "recipe" ? meal.recipeName : meal.description}
             </div>
             <div style={{ fontSize: 12, color: "#aaa", marginTop: 2 }}>
@@ -294,7 +296,7 @@ function MealOptionsSheet({ meal, weekDates, onMove, onUpdate, onDelete, onClose
             <textarea autoFocus value={draft} onChange={e => setDraft(e.target.value)}
               rows={3}
               style={{ width: "100%", padding: "10px 14px", fontSize: 15,
-                border: "1.5px solid #1aaae0", borderRadius: 10, outline: "none",
+                border: `1.5px solid ${COLORS.brand}`, borderRadius: 10, outline: "none",
                 fontFamily: "inherit", boxSizing: "border-box", resize: "none",
                 lineHeight: 1.5, marginBottom: 10 }} />
             <button onClick={() => {
@@ -302,14 +304,14 @@ function MealOptionsSheet({ meal, weekDates, onMove, onUpdate, onDelete, onClose
               }}
               disabled={!draft.trim()}
               style={{ width: "100%", padding: "13px", marginBottom: 10,
-                background: draft.trim() ? "#1aaae0" : "#c8e8f5", color: "#fff",
+                background: draft.trim() ? COLORS.brand : COLORS.brandBorder, color: "#fff",
                 border: "none", borderRadius: 10, fontWeight: 700, fontSize: 14,
                 cursor: draft.trim() ? "pointer" : "default", fontFamily: "inherit" }}>
               Save
             </button>
             <button onClick={() => setEditing(false)}
               style={{ width: "100%", padding: "10px", background: "none",
-                border: "1.5px solid #e8e8e8", color: "#888", borderRadius: 10,
+                border: `1.5px solid ${COLORS.border}`, color: "#888", borderRadius: 10,
                 fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>
               Cancel
             </button>
@@ -319,7 +321,7 @@ function MealOptionsSheet({ meal, weekDates, onMove, onUpdate, onDelete, onClose
             {meal.type === "text" && (
               <button onClick={() => setEditing(true)}
                 style={{ width: "100%", padding: "13px", marginBottom: 10,
-                  background: "#f0f9fe", color: "#1aaae0", border: "none",
+                  background: "#f0f9fe", color: COLORS.brand, border: "none",
                   borderRadius: 10, fontWeight: 700, fontSize: 14,
                   cursor: "pointer", fontFamily: "inherit" }}>
                 Edit
@@ -328,7 +330,7 @@ function MealOptionsSheet({ meal, weekDates, onMove, onUpdate, onDelete, onClose
             {meal.type === "recipe" && (
               <button onClick={() => { onViewRecipe(meal.recipeId); onClose(); }}
                 style={{ width: "100%", padding: "13px", marginBottom: 10,
-                  background: "#f0f9fe", color: "#1aaae0", border: "none",
+                  background: "#f0f9fe", color: COLORS.brand, border: "none",
                   borderRadius: 10, fontWeight: 700, fontSize: 14,
                   cursor: "pointer", fontFamily: "inherit" }}>
                 View Recipe
@@ -336,14 +338,14 @@ function MealOptionsSheet({ meal, weekDates, onMove, onUpdate, onDelete, onClose
             )}
             <button onClick={() => setMovingTo(true)}
               style={{ width: "100%", padding: "13px", marginBottom: 10,
-                background: "#f0f9fe", color: "#1aaae0", border: "none",
+                background: "#f0f9fe", color: COLORS.brand, border: "none",
                 borderRadius: 10, fontWeight: 700, fontSize: 14,
                 cursor: "pointer", fontFamily: "inherit" }}>
               Move to another day
             </button>
             <button onClick={() => { onDelete(meal.id); onClose(); }}
               style={{ width: "100%", padding: "13px",
-                background: "#fff5f5", color: "#e53935", border: "none",
+                background: "#fff5f5", color: COLORS.danger, border: "none",
                 borderRadius: 10, fontWeight: 700, fontSize: 14,
                 cursor: "pointer", fontFamily: "inherit" }}>
               Delete
@@ -363,8 +365,8 @@ function MealOptionsSheet({ meal, weekDates, onMove, onUpdate, onDelete, onClose
                   <button key={ds} disabled={isCurrent}
                     onClick={() => { onMove(meal.id, ds); onClose(); }}
                     style={{ padding: "8px 2px",
-                      background: isCurrent ? "#f0f0f0" : "#e8f6fd",
-                      color: isCurrent ? "#bbb" : "#1aaae0",
+                      background: isCurrent ? "#f0f0f0" : COLORS.brandTint,
+                      color: isCurrent ? "#bbb" : COLORS.brand,
                       border: "none", borderRadius: 8, fontWeight: 700,
                       fontSize: 11, cursor: isCurrent ? "default" : "pointer",
                       fontFamily: "inherit", textAlign: "center", lineHeight: 1.4 }}>
@@ -376,7 +378,7 @@ function MealOptionsSheet({ meal, weekDates, onMove, onUpdate, onDelete, onClose
             </div>
             <button onClick={() => setMovingTo(false)}
               style={{ marginTop: 12, width: "100%", padding: "10px",
-                background: "none", border: "1.5px solid #e8e8e8", color: "#888",
+                background: "none", border: `1.5px solid ${COLORS.border}`, color: "#888",
                 borderRadius: 10, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>
               Cancel
             </button>
@@ -388,30 +390,6 @@ function MealOptionsSheet({ meal, weekDates, onMove, onUpdate, onDelete, onClose
 }
 
 // ── Bottom nav ─────────────────────────────────────────────
-
-function BottomNav({ activePage, onNavigate }) {
-  return (
-    <div style={{ display: "flex", background: "#fff", borderTop: "1px solid #e8e8e8",
-      position: "sticky", bottom: 0, padding: "6px 8px 8px" }}>
-      {[["Lists", "☰"], ["Recipes", "🍴"], ["Meal Plan", "📅"], ["Settings", "⚙️"]].map(([tab, icon]) => {
-        const isActive = activePage === tab.toLowerCase();
-        return (
-          <button key={tab} onClick={() => onNavigate(tab.toLowerCase())}
-            style={{ flex: 1, background: "none", border: "none", cursor: "pointer",
-              display: "flex", flexDirection: "column", alignItems: "center", gap: 3,
-              padding: 0, opacity: isActive ? 1 : 0.35 }}>
-            <div style={{ background: isActive ? "#e8f6fd" : "transparent",
-              borderRadius: 12, padding: "5px 18px", transition: "background 0.15s" }}>
-              <span style={{ fontSize: 20, display: "block" }}>{icon}</span>
-            </div>
-            <span style={{ fontSize: 10, fontWeight: 700,
-              color: isActive ? "#1aaae0" : "#888" }}>{tab}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
 
 // ── Main page ──────────────────────────────────────────────
 
@@ -439,13 +417,10 @@ export default function MealPlanPage({ user, onNavigate, activePage, onViewRecip
     : `${Math.abs(weekOffset)} weeks ago`;
 
   return (
-    <div style={{ width: "100%", margin: "0 auto", minHeight: "100vh", background: "#f0f2f5",
-      fontFamily: "'Helvetica Neue',Arial,sans-serif", display: "flex", flexDirection: "column",
-      boxShadow: "0 0 40px rgba(0,0,0,0.08)" }}>
+    <div style={pageShell}>
 
       {/* Header */}
-      <div style={{ background: "linear-gradient(135deg,#1aaae0 0%,#0e8ab8 100%)",
-        padding: "16px 16px 14px", color: "#fff" }}>
+      <div style={headerBar}>
         <div style={{ fontSize: 17, fontWeight: 700, marginBottom: 12 }}>Meal Plan</div>
 
         {/* Week navigation */}

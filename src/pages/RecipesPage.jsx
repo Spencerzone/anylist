@@ -3,6 +3,8 @@ import { useState, useEffect } from "react";
 import { useRecipes } from "../hooks/useRecipes";
 import { useGroceryList } from "../hooks/useGroceryList";
 import { guessCategory } from "../lib/categories";
+import { COLORS, pageShell, headerBar, fieldStyle, labelStyle } from "../lib/theme";
+import BottomNav from "../components/BottomNav";
 
 // ── Sections ───────────────────────────────────────────────
 // Ingredients and steps are stored as flat arrays. An entry shaped like
@@ -221,16 +223,6 @@ async function importRecipeFromUrl(url) {
   throw new Error("No recipe data found on this page. Try copying the details manually.");
 }
 
-// ── Shared styles ──────────────────────────────────────────
-
-const fieldStyle = {
-  width: "100%", padding: "10px 14px", fontSize: 15, border: "1.5px solid #e8e8e8",
-  borderRadius: 10, outline: "none", fontFamily: "inherit", boxSizing: "border-box",
-};
-const labelStyle = {
-  fontSize: 11, fontWeight: 700, color: "#999", textTransform: "uppercase", letterSpacing: 1,
-};
-
 // ── Star Rating ────────────────────────────────────────────
 
 function StarRating({ value, onChange, size = 20 }) {
@@ -259,12 +251,12 @@ function RecipeCard({ recipe, onClick }) {
       <div style={{ height: 130, background: "#e8f4fb", display: "flex",
         alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
         {recipe.photoUrl
-          ? <img src={recipe.photoUrl} alt={recipe.name}
+          ? <img src={recipe.photoUrl} alt={recipe.name} loading="lazy"
               style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           : <span style={{ fontSize: 48 }}>🍽️</span>}
       </div>
       <div style={{ padding: "10px 12px 12px" }}>
-        <div style={{ fontSize: 13, fontWeight: 700, color: "#1a1a2e", marginBottom: 3,
+        <div style={{ fontSize: 13, fontWeight: 700, color: COLORS.ink, marginBottom: 3,
           lineHeight: 1.3, display: "-webkit-box", WebkitLineClamp: 2,
           WebkitBoxOrient: "vertical", overflow: "hidden" }}>
           {recipe.name}
@@ -289,10 +281,10 @@ function SectionHeading({ title, onClick, children }) {
   return (
     <div onClick={onClick}
       style={{ display: "flex", alignItems: "center", gap: 10, padding: "18px 0 8px",
-        borderBottom: "2px solid #e8f6fd", cursor: onClick ? "pointer" : "default",
+        borderBottom: `2px solid ${COLORS.brandTint}`, cursor: onClick ? "pointer" : "default",
         userSelect: "none", marginBottom: 4 }}>
       {children}
-      <span style={{ fontSize: 13, fontWeight: 800, color: "#1aaae0",
+      <span style={{ fontSize: 13, fontWeight: 800, color: COLORS.brand,
         textTransform: "uppercase", letterSpacing: 0.8 }}>{title}</span>
     </div>
   );
@@ -322,13 +314,13 @@ function RecipeDetail({ recipe, onEdit, onDelete, onAddToList }) {
 
   // The row's onClick handles toggling; the checkbox itself ignores pointer
   // events so a tap on it doesn't toggle twice (onChange + bubbled click).
-  const checkboxStyle = { width: 17, height: 17, flexShrink: 0, accentColor: "#1aaae0", pointerEvents: "none" };
+  const checkboxStyle = { width: 17, height: 17, flexShrink: 0, accentColor: COLORS.brand, pointerEvents: "none" };
 
   const tabBtn = (t, label) => (
     <button onClick={() => setTab(t)} style={{ flex: 1, padding: "11px 4px", background: "none",
       border: "none", cursor: "pointer", fontSize: 14, fontWeight: 700, fontFamily: "inherit",
-      color: tab === t ? "#1aaae0" : "#888",
-      borderBottom: tab === t ? "2px solid #1aaae0" : "2px solid transparent" }}>
+      color: tab === t ? COLORS.brand : "#888",
+      borderBottom: tab === t ? `2px solid ${COLORS.brand}` : "2px solid transparent" }}>
       {label}
     </button>
   );
@@ -345,20 +337,20 @@ function RecipeDetail({ recipe, onEdit, onDelete, onAddToList }) {
             <img src={recipe.photoUrl} alt={recipe.name}
               style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           </div>
-        : <div style={{ height: 100, background: "linear-gradient(135deg,#e8f4fb,#c8e8f5)",
+        : <div style={{ height: 100, background: `linear-gradient(135deg,#e8f4fb,${COLORS.brandBorder})`,
             display: "flex", alignItems: "center", justifyContent: "center", fontSize: 56 }}>🍽️</div>
       }
 
       <div style={{ background: "#fff", padding: "16px 20px 0" }}>
         {/* Title */}
-        <div style={{ fontSize: 21, fontWeight: 800, color: "#1a1a2e", lineHeight: 1.3, marginBottom: 4 }}>
+        <div style={{ fontSize: 21, fontWeight: 800, color: COLORS.ink, lineHeight: 1.3, marginBottom: 4 }}>
           {recipe.name}
         </div>
         {recipe.source && (
           <div style={{ fontSize: 12, color: "#aaa", marginBottom: 10 }}>
             {recipe.source.startsWith("http")
               ? <a href={recipe.source} target="_blank" rel="noreferrer"
-                  style={{ color: "#1aaae0" }}>{hostname}</a>
+                  style={{ color: COLORS.brand }}>{hostname}</a>
               : recipe.source}
           </div>
         )}
@@ -382,12 +374,12 @@ function RecipeDetail({ recipe, onEdit, onDelete, onAddToList }) {
         {/* Actions */}
         <div style={{ display: "flex", gap: 8, padding: "10px 0" }}>
           <button onClick={onEdit}
-            style={{ flex: 1, padding: "9px", background: "none", border: "1.5px solid #1aaae0",
-              color: "#1aaae0", borderRadius: 10, fontWeight: 700, fontSize: 13,
+            style={{ flex: 1, padding: "9px", background: "none", border: `1.5px solid ${COLORS.brand}`,
+              color: COLORS.brand, borderRadius: 10, fontWeight: 700, fontSize: 13,
               cursor: "pointer", fontFamily: "inherit" }}>✏️ Edit</button>
           <button onClick={() => { if (window.confirm(`Delete "${recipe.name}"?`)) onDelete(recipe.id); }}
-            style={{ flex: 1, padding: "9px", background: "none", border: "1.5px solid #e53935",
-              color: "#e53935", borderRadius: 10, fontWeight: 700, fontSize: 13,
+            style={{ flex: 1, padding: "9px", background: "none", border: `1.5px solid ${COLORS.danger}`,
+              color: COLORS.danger, borderRadius: 10, fontWeight: 700, fontSize: 13,
               cursor: "pointer", fontFamily: "inherit" }}>🗑️ Delete</button>
         </div>
 
@@ -434,7 +426,7 @@ function RecipeDetail({ recipe, onEdit, onDelete, onAddToList }) {
                       <div style={{ width: 40, textAlign: "right", fontSize: 14, fontWeight: 700,
                         color: "#333", flexShrink: 0 }}>{ing.qty || "–"}</div>
                       <div>
-                        <div style={{ fontSize: 15, color: "#1a1a2e" }}>{ing.name}</div>
+                        <div style={{ fontSize: 15, color: COLORS.ink }}>{ing.name}</div>
                         {ing.note && <div style={{ fontSize: 12, color: "#999", fontStyle: "italic" }}>{ing.note}</div>}
                       </div>
                     </div>
@@ -447,8 +439,8 @@ function RecipeDetail({ recipe, onEdit, onDelete, onAddToList }) {
               <button
                 onClick={() => onAddToList(ingredients.filter((_, i) => checked.has(i)))}
                 disabled={checked.size === 0}
-                style={{ width: "100%", marginTop: 16, padding: "12px", background: checked.size === 0 ? "#f0f0f0" : "#e8f6fd",
-                  color: checked.size === 0 ? "#bbb" : "#1aaae0", border: "none", borderRadius: 10, fontWeight: 700,
+                style={{ width: "100%", marginTop: 16, padding: "12px", background: checked.size === 0 ? "#f0f0f0" : COLORS.brandTint,
+                  color: checked.size === 0 ? "#bbb" : COLORS.brand, border: "none", borderRadius: 10, fontWeight: 700,
                   fontSize: 14, cursor: checked.size === 0 ? "default" : "pointer", fontFamily: "inherit" }}>
                 {checked.size === 0
                   ? "Select ingredients to add"
@@ -466,7 +458,7 @@ function RecipeDetail({ recipe, onEdit, onDelete, onAddToList }) {
                   {group.title && <SectionHeading title={group.title} />}
                   {group.entries.map(({ entry: step, index }, n) => (
                     <div key={index} style={{ marginBottom: 20 }}>
-                      <div style={{ fontSize: 14, fontWeight: 800, color: "#1a1a2e", marginBottom: 6 }}>
+                      <div style={{ fontSize: 14, fontWeight: 800, color: COLORS.ink, marginBottom: 6 }}>
                         Step {n + 1}
                       </div>
                       <div style={{ fontSize: 15, color: "#333", lineHeight: 1.6 }}>{step}</div>
@@ -501,7 +493,7 @@ const DEFAULT_FORM = {
 };
 
 const smallBtn = {
-  background: "#e8f6fd", border: "none", color: "#1aaae0", borderRadius: 14,
+  background: COLORS.brandTint, border: "none", color: COLORS.brand, borderRadius: 14,
   padding: "5px 11px", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
 };
 
@@ -516,8 +508,8 @@ function SectionEditRow({ value, onChange, onMove, canMoveUp, canMoveDown, onRem
     <div style={{ display: "flex", gap: 4, alignItems: "center", margin: "16px 0 8px" }}>
       <input value={value} onChange={e => onChange(e.target.value)}
         placeholder="Section name, e.g. Sauce"
-        style={{ ...fieldStyle, flex: 1, fontWeight: 700, color: "#1aaae0",
-          background: "#f8fcfe", borderColor: "#c8e8f5" }} />
+        style={{ ...fieldStyle, flex: 1, fontWeight: 700, color: COLORS.brand,
+          background: "#f8fcfe", borderColor: COLORS.brandBorder }} />
       <button onClick={() => onMove(-1)} disabled={!canMoveUp} style={iconBtn(!canMoveUp)}
         title="Move section up">↑</button>
       <button onClick={() => onMove(1)} disabled={!canMoveDown} style={iconBtn(!canMoveDown)}
@@ -608,14 +600,14 @@ function RecipeForm({ initial, onSave, user }) {
 
         {/* Import */}
         <button onClick={() => setShowImport(s => !s)}
-          style={{ width: "100%", padding: "11px", background: "#e8f6fd", color: "#1aaae0",
-            border: "1.5px dashed #1aaae0", borderRadius: 10, fontWeight: 700, fontSize: 14,
+          style={{ width: "100%", padding: "11px", background: COLORS.brandTint, color: COLORS.brand,
+            border: `1.5px dashed ${COLORS.brand}`, borderRadius: 10, fontWeight: 700, fontSize: 14,
             cursor: "pointer", fontFamily: "inherit", marginBottom: 20 }}>
           🔗 Import from website URL
         </button>
 
         {showImport && (
-          <div style={{ background: "#f8fcfe", border: "1.5px solid #c8e8f5", borderRadius: 12,
+          <div style={{ background: "#f8fcfe", border: `1.5px solid ${COLORS.brandBorder}`, borderRadius: 12,
             padding: "14px", marginBottom: 20 }}>
             <div style={{ fontSize: 12, color: "#555", marginBottom: 8, lineHeight: 1.5 }}>
               Paste a recipe URL — works with RecipeTinEats, Taste, AllRecipes, and most recipe sites that use schema.org markup.
@@ -625,10 +617,10 @@ function RecipeForm({ initial, onSave, user }) {
               onKeyDown={e => e.key === "Enter" && handleImport()}
               style={{ ...fieldStyle, marginBottom: 8 }} />
             {importError && (
-              <div style={{ fontSize: 12, color: "#e53935", marginBottom: 8, lineHeight: 1.4 }}>{importError}</div>
+              <div style={{ fontSize: 12, color: COLORS.danger, marginBottom: 8, lineHeight: 1.4 }}>{importError}</div>
             )}
             <button onClick={handleImport} disabled={importing || !importUrl.trim()}
-              style={{ width: "100%", padding: "10px", background: importing ? "#c8e8f5" : "#1aaae0",
+              style={{ width: "100%", padding: "10px", background: importing ? COLORS.brandBorder : COLORS.brand,
                 color: "#fff", border: "none", borderRadius: 10, fontWeight: 700,
                 fontSize: 14, cursor: importing ? "default" : "pointer", fontFamily: "inherit" }}>
               {importing ? "Importing…" : "Import Recipe"}
@@ -728,7 +720,7 @@ function RecipeForm({ initial, onSave, user }) {
         {form.steps.map((step, i) => isSection(step) ? sectionRow("steps", form.steps, step, i) : (
           <div key={i} style={{ marginBottom: 12 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 5 }}>
-              <span style={{ fontSize: 12, fontWeight: 700, color: "#1aaae0" }}>Step {stepNums[i]}</span>
+              <span style={{ fontSize: 12, fontWeight: 700, color: COLORS.brand }}>Step {stepNums[i]}</span>
               {form.steps.length > 1 && (
                 <button onClick={() => removeEntry("steps", i)}
                   style={{ background: "none", border: "none", color: "#bbb",
@@ -754,7 +746,7 @@ function RecipeForm({ initial, onSave, user }) {
       <div style={{ padding: "16px 20px 40px" }}>
         <button onClick={handleSave} disabled={saving || !form.name.trim()}
           style={{ width: "100%", padding: "14px",
-            background: form.name.trim() ? "#1aaae0" : "#c8e8f5", color: "#fff",
+            background: form.name.trim() ? COLORS.brand : COLORS.brandBorder, color: "#fff",
             border: "none", borderRadius: 12, fontWeight: 700, fontSize: 16,
             cursor: form.name.trim() ? "pointer" : "default", fontFamily: "inherit" }}>
           {saving ? "Saving…" : initial?.id ? "Save Changes" : "Add Recipe"}
@@ -802,7 +794,7 @@ function PantrySearch({ recipes, pantryItems, setPantryItems, onSelectRecipe }) 
             placeholder="e.g. chicken, spinach, lemon…"
             style={{ ...fieldStyle, flex: 1 }} />
           <button onClick={addItem} disabled={!input.trim()}
-            style={{ padding: "10px 16px", background: input.trim() ? "#1aaae0" : "#c8e8f5",
+            style={{ padding: "10px 16px", background: input.trim() ? COLORS.brand : COLORS.brandBorder,
               color: "#fff", border: "none", borderRadius: 10, fontWeight: 700,
               cursor: input.trim() ? "pointer" : "default", fontFamily: "inherit", flexShrink: 0 }}>
             Add
@@ -813,12 +805,12 @@ function PantrySearch({ recipes, pantryItems, setPantryItems, onSelectRecipe }) 
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10, alignItems: "center" }}>
             {pantryItems.map(item => (
               <span key={item}
-                style={{ background: "#e8f6fd", color: "#1aaae0", borderRadius: 20,
+                style={{ background: COLORS.brandTint, color: COLORS.brand, borderRadius: 20,
                   padding: "4px 8px 4px 12px", fontSize: 13, fontWeight: 600,
                   display: "inline-flex", alignItems: "center", gap: 5 }}>
                 {item}
                 <button onClick={() => setPantryItems(prev => prev.filter(i => i !== item))}
-                  style={{ background: "none", border: "none", color: "#1aaae0",
+                  style={{ background: "none", border: "none", color: COLORS.brand,
                     cursor: "pointer", padding: 0, fontSize: 16, lineHeight: 1, fontFamily: "inherit" }}>×</button>
               </span>
             ))}
@@ -848,20 +840,20 @@ function PantrySearch({ recipes, pantryItems, setPantryItems, onSelectRecipe }) 
                 boxShadow: "0 1px 5px rgba(0,0,0,0.06)", cursor: "pointer",
                 display: "flex", gap: 12, padding: "12px 14px", alignItems: "center" }}>
               {recipe.photoUrl
-                ? <img src={recipe.photoUrl} alt=""
+                ? <img src={recipe.photoUrl} alt="" loading="lazy"
                     style={{ width: 56, height: 56, borderRadius: 8, objectFit: "cover", flexShrink: 0 }} />
                 : <div style={{ width: 56, height: 56, borderRadius: 8, background: "#e8f4fb",
                     display: "flex", alignItems: "center", justifyContent: "center",
                     fontSize: 28, flexShrink: 0 }}>🍽️</div>
               }
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 14, fontWeight: 700, color: "#1a1a2e", marginBottom: 5,
+                <div style={{ fontSize: 14, fontWeight: 700, color: COLORS.ink, marginBottom: 5,
                   overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {recipe.name}
                 </div>
                 <div style={{ display: "inline-flex", alignItems: "center",
-                  background: count >= 3 ? "#e6f9f0" : count >= 2 ? "#e8f6fd" : "#f5f5f5",
-                  color: count >= 3 ? "#1a9e5c" : count >= 2 ? "#1aaae0" : "#888",
+                  background: count >= 3 ? "#e6f9f0" : count >= 2 ? COLORS.brandTint : "#f5f5f5",
+                  color: count >= 3 ? "#1a9e5c" : count >= 2 ? COLORS.brand : "#888",
                   borderRadius: 20, padding: "3px 9px", fontSize: 11, fontWeight: 700, marginBottom: 5 }}>
                   {count} {count === 1 ? "ingredient" : "ingredients"} matched
                 </div>
@@ -887,13 +879,13 @@ function PantrySearch({ recipes, pantryItems, setPantryItems, onSelectRecipe }) 
                     boxShadow: "0 1px 4px rgba(0,0,0,0.04)", cursor: "pointer", opacity: 0.45,
                     display: "flex", gap: 10, padding: "10px 12px", alignItems: "center" }}>
                   {recipe.photoUrl
-                    ? <img src={recipe.photoUrl} alt=""
+                    ? <img src={recipe.photoUrl} alt="" loading="lazy"
                         style={{ width: 40, height: 40, borderRadius: 6, objectFit: "cover", flexShrink: 0 }} />
                     : <div style={{ width: 40, height: 40, borderRadius: 6, background: "#e8f4fb",
                         display: "flex", alignItems: "center", justifyContent: "center",
                         fontSize: 22, flexShrink: 0 }}>🍽️</div>
                   }
-                  <div style={{ fontSize: 13, fontWeight: 600, color: "#1a1a2e",
+                  <div style={{ fontSize: 13, fontWeight: 600, color: COLORS.ink,
                     overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     {recipe.name}
                   </div>
@@ -903,32 +895,6 @@ function PantrySearch({ recipes, pantryItems, setPantryItems, onSelectRecipe }) 
           )}
         </div>
       )}
-    </div>
-  );
-}
-
-// ── Bottom Nav ─────────────────────────────────────────────
-
-function BottomNav({ activePage, onNavigate }) {
-  return (
-    <div style={{ display: "flex", background: "#fff", borderTop: "1px solid #e8e8e8",
-      position: "sticky", bottom: 0, padding: "6px 8px 8px" }}>
-      {[["Lists", "☰"], ["Recipes", "🍴"], ["Meal Plan", "📅"], ["Settings", "⚙️"]].map(([tab, icon]) => {
-        const isActive = activePage === tab.toLowerCase();
-        return (
-          <button key={tab} onClick={() => onNavigate(tab.toLowerCase())}
-            style={{ flex: 1, background: "none", border: "none", cursor: "pointer",
-              display: "flex", flexDirection: "column", alignItems: "center", gap: 3,
-              padding: 0, opacity: isActive ? 1 : 0.35 }}>
-            <div style={{ background: isActive ? "#e8f6fd" : "transparent",
-              borderRadius: 12, padding: "5px 18px", transition: "background 0.15s" }}>
-              <span style={{ fontSize: 20, display: "block" }}>{icon}</span>
-            </div>
-            <span style={{ fontSize: 10, fontWeight: 700,
-              color: isActive ? "#1aaae0" : "#888" }}>{tab}</span>
-          </button>
-        );
-      })}
     </div>
   );
 }
@@ -1008,13 +974,10 @@ export default function RecipesPage({ user, onNavigate, activePage, activeListId
     : "Recipes";
 
   return (
-    <div style={{ width: "100%", margin: "0 auto", minHeight: "100vh", background: "#f0f2f5",
-      fontFamily: "'Helvetica Neue',Arial,sans-serif", display: "flex", flexDirection: "column",
-      boxShadow: "0 0 40px rgba(0,0,0,0.08)" }}>
+    <div style={pageShell}>
 
       {/* Header */}
-      <div style={{ background: "linear-gradient(135deg,#1aaae0 0%,#0e8ab8 100%)",
-        padding: "16px 16px 14px", color: "#fff" }}>
+      <div style={headerBar}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           {view !== "list" && (
             <button onClick={handleBack}
