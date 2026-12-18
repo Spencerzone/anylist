@@ -6,6 +6,7 @@ import {
   getDocs, where, writeBatch, Timestamp
 } from "firebase/firestore";
 import { db } from "../lib/firebase";
+import { commitInChunks, newItemData } from "../lib/groceryWrites";
 
 export function useGroceryList(listId) {
   const [items, setItems] = useState([]);
@@ -63,17 +64,7 @@ export function useGroceryList(listId) {
   };
 
   const addItem = async (item, user) => {
-    await addDoc(collection(db, "lists", listId, "items"), {
-      name: item.name,
-      category: item.category,
-      note: item.note || "",
-      emoji: item.emoji || "",
-      checked: false,
-      addedBy: user.displayName || user.email,
-      addedByUid: user.uid,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
+    await addDoc(collection(db, "lists", listId, "items"), newItemData(item, user));
   };
 
   const updateItem = async (id, changes) => {
@@ -83,15 +74,18 @@ export function useGroceryList(listId) {
     });
   };
 
+  // Ticking an item also archives it to history; both writes go in one batch
+  // so they save together (or not at all).
   const toggleCheck = async (id, currentChecked) => {
     const item = items.find(i => i.id === id);
-    await updateDoc(doc(db, "lists", listId, "items", id), {
+    const batch = writeBatch(db);
+    batch.update(doc(db, "lists", listId, "items", id), {
       checked: !currentChecked,
       updatedAt: serverTimestamp(),
     });
     // Archive to history when checking off (not when unchecking)
     if (!currentChecked && item) {
-      await addDoc(collection(db, "lists", listId, "history"), {
+      batch.set(doc(collection(db, "lists", listId, "history")), {
         name:        item.name        || "",
         category:    item.category    || "",
         note:        item.note        || "",
@@ -101,15 +95,18 @@ export function useGroceryList(listId) {
         checkedAt:   serverTimestamp(),
       });
     }
+    await batch.commit();
   };
 
   const deleteItem = async (item, user) => {
     await deleteDoc(doc(db, "lists", listId, "items", item.id));
   };
 
-  const clearChecked = async (user) => {
+  const clearChecked = async () => {
     const checked = items.filter((i) => i.checked);
-    await Promise.all(checked.map((i) => deleteItem(i, user)));
+    await commitInChunks(checked, (batch, i) => {
+      batch.delete(doc(db, "lists", listId, "items", i.id));
+    });
   };
 
   // One-time fetch of history items from the last 30 days, newest first.
@@ -124,16 +121,10 @@ export function useGroceryList(listId) {
     return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
   };
 
-  // Batch-delete every document in the history subcollection. Firestore caps a
-  // batch at 500 writes, so commit in chunks.
+  // Delete every document in the history subcollection, in batches.
   const clearHistory = async () => {
     const snap = await getDocs(collection(db, "lists", listId, "history"));
-    const BATCH_LIMIT = 500;
-    for (let i = 0; i < snap.docs.length; i += BATCH_LIMIT) {
-      const batch = writeBatch(db);
-      snap.docs.slice(i, i + BATCH_LIMIT).forEach((d) => batch.delete(d.ref));
-      await batch.commit();
-    }
+    await commitInChunks(snap.docs, (batch, d) => batch.delete(d.ref));
   };
 
   return {

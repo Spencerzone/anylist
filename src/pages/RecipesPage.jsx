@@ -1,7 +1,7 @@
 // src/pages/RecipesPage.jsx
 import { useState, useEffect } from "react";
 import { useRecipes } from "../hooks/useRecipes";
-import { useGroceryList } from "../hooks/useGroceryList";
+import { addItemsToList, fetchLearnedCategories } from "../lib/groceryWrites";
 import { guessCategory } from "../lib/categories";
 import { COLORS, pageShell, headerBar, fieldStyle, labelStyle } from "../lib/theme";
 import BottomNav from "../components/BottomNav";
@@ -904,7 +904,6 @@ function PantrySearch({ recipes, pantryItems, setPantryItems, onSelectRecipe }) 
 export default function RecipesPage({ user, onNavigate, activePage, activeListId,
   initialRecipeId, onInitialRecipeHandled }) {
   const { recipes, loading, addRecipe, updateRecipe, deleteRecipe } = useRecipes();
-  const { addItem, persistedLearned } = useGroceryList(activeListId);
 
   const [view, setView] = useState("list"); // "list" | "detail" | "form" | "pantry"
   const [selected, setSelected] = useState(null);
@@ -952,18 +951,26 @@ export default function RecipesPage({ user, onNavigate, activePage, activeListId
     }
   };
 
-  const handleAddToList = ingredients => {
-    ingredients.forEach(ing => {
-      if (isSection(ing) || !ing.name?.trim()) return;
-      addItem({
+  // Adds the chosen ingredients to the active grocery list in one batched
+  // write. The list's learned categories are read once here rather than
+  // keeping a live subscription to the list open while browsing recipes.
+  const handleAddToList = async ingredients => {
+    if (!activeListId) { onNavigate("lists"); return; }
+    const learned = await fetchLearnedCategories(activeListId).catch(() => ({}));
+    const items = ingredients
+      .filter(ing => !isSection(ing) && ing.name?.trim())
+      .map(ing => ({
         name: ing.name.trim(),
-        category: guessCategory(ing.name, persistedLearned),
+        category: guessCategory(ing.name, learned),
         note: ing.qty
           ? `${ing.qty}${ing.note ? ", " + ing.note : ""}`
           : ing.note || "",
         emoji: "",
-      }, user);
-    });
+      }));
+    // Don't wait for the server: the list shows the new items straight away
+    // from Firestore's local cache.
+    addItemsToList(activeListId, items, user).catch(() =>
+      window.alert("Couldn't add the ingredients to your list. Please try again."));
     onNavigate("lists");
   };
 
