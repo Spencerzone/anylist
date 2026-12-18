@@ -8,6 +8,10 @@ import { ItemModal } from "../components/grocery/ItemModal";
 import { AddItemBar } from "../components/grocery/AddItemBar";
 import { CategorySection } from "../components/grocery/CategorySection";
 import { HistoryPanel } from "../components/grocery/HistoryPanel";
+
+// How long after the last tick the list waits before tidying checked items
+// away (also how long the "Crossed off" toast stays up).
+const SETTLE_MS = 4000;
 import { COLORS, pageShell, headerBar } from "../lib/theme";
 import BottomNav from "../components/BottomNav";
 
@@ -58,13 +62,48 @@ export default function GroceryListPage({
   const toastTimer = useRef(null);
   const prevItemsRef = useRef(null);
 
+  // Keep the list still while ticking items in quick succession. Each item
+  // toggled during a "burst" of taps is laid out using its checked state from
+  // before the burst, so it stays in the same spot (and stays visible when
+  // checked items are hidden) instead of jumping away under the next tap.
+  // Once taps pause for SETTLE_MS, the list tidies up in one go.
+  // Map: item id -> checked state before the burst.
+  const [settling, setSettling] = useState(() => new Map());
+  const settleTimer = useRef(null);
+  const noteToggle = (id, wasChecked) => {
+    setSettling((prev) => {
+      if (prev.has(id)) return prev;
+      const next = new Map(prev);
+      next.set(id, wasChecked);
+      return next;
+    });
+    clearTimeout(settleTimer.current);
+    settleTimer.current = setTimeout(() => setSettling(new Map()), SETTLE_MS);
+  };
+  const layoutChecked = (item) =>
+    settling.has(item.id) ? settling.get(item.id) : item.checked;
+
+  // Reset when switching lists, and stop pending timers on unmount.
+  useEffect(() => {
+    clearTimeout(settleTimer.current);
+    setSettling(new Map());
+  }, [activeListId]);
+  useEffect(
+    () => () => {
+      clearTimeout(settleTimer.current);
+      clearTimeout(toastTimer.current);
+    },
+    [],
+  );
+
   const handleToggle = (id, currentChecked) => {
     toggleCheck(id, currentChecked);
+    noteToggle(id, currentChecked);
     if (!currentChecked) {
       const item = items.find((i) => i.id === id);
       if (toastTimer.current) clearTimeout(toastTimer.current);
       setToast({ id, name: item?.name || "", emoji: item?.emoji || "" });
-      toastTimer.current = setTimeout(() => setToast(null), 4000);
+      toastTimer.current = setTimeout(() => setToast(null), SETTLE_MS);
     } else if (toast?.id === id) {
       clearTimeout(toastTimer.current);
       setToast(null);
@@ -74,6 +113,7 @@ export default function GroceryListPage({
   const handleUndoToast = () => {
     if (toast) {
       toggleCheck(toast.id, true);
+      noteToggle(toast.id, true);
       clearTimeout(toastTimer.current);
       setToast(null);
     }
@@ -128,15 +168,23 @@ export default function GroceryListPage({
 
   const effectiveCategories = customCategories || DEFAULT_CATEGORIES;
 
+  // Visibility and order use layoutChecked (see `settling` above); the rows
+  // themselves still show each item's real checked state.
   const displayItems = showChecked
     ? items
-    : items.filter((i) => !i.checked || i.id === toast?.id);
+    : items.filter((i) => !layoutChecked(i));
   const remaining = items.filter((i) => !i.checked).length;
   const checkedCount = items.filter((i) => i.checked).length;
 
+  // Per category: unchecked items first, then checked, each in list order.
   const grouped = effectiveCategories.reduce((acc, cat) => {
     const catItems = displayItems.filter((i) => i.category === cat);
-    if (catItems.length > 0) acc[cat] = catItems;
+    if (catItems.length > 0) {
+      acc[cat] = [
+        ...catItems.filter((i) => !layoutChecked(i)),
+        ...catItems.filter((i) => layoutChecked(i)),
+      ];
+    }
     return acc;
   }, {});
 

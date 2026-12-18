@@ -112,8 +112,8 @@ export function CategorySection({
   categoryIcons = {},
 }) {
   const [collapsed, setCollapsed] = useState(false);
-  const unchecked = items.filter((i) => !i.checked);
-  const checked = items.filter((i) => i.checked);
+  // `items` arrive already ordered by the page; this count is just for the header.
+  const uncheckedCount = items.filter((i) => !i.checked).length;
 
   return (
     <div>
@@ -142,14 +142,14 @@ export function CategorySection({
           {category}
         </span>
         <span style={{ marginLeft: "auto", color: "#b0b0b0", fontSize: 12 }}>
-          {unchecked.length > 0 && (
-            <span style={{ marginRight: 4 }}>{unchecked.length}</span>
+          {uncheckedCount > 0 && (
+            <span style={{ marginRight: 4 }}>{uncheckedCount}</span>
           )}
           {collapsed ? "▸" : "▾"}
         </span>
       </div>
       {!collapsed &&
-        [...unchecked, ...checked].map((item) => (
+        items.map((item) => (
           <ItemRow
             key={item.id}
             item={item}
