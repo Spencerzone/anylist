@@ -1,10 +1,11 @@
 // src/pages/LoginPage.jsx
+import { COLORS, GRADIENTS } from "../lib/theme";
 export default function LoginPage({ onSignIn }) {
   return (
     <div style={{
       minHeight: "100vh", display: "flex", flexDirection: "column",
       alignItems: "center", justifyContent: "center",
-      background: "linear-gradient(160deg, #1aaae0 0%, #0d6e9a 100%)",
+      background: GRADIENTS.splash,
       fontFamily: "'Helvetica Neue', Arial, sans-serif", padding: 24
     }}>
       <div style={{
@@ -13,7 +14,7 @@ export default function LoginPage({ onSignIn }) {
         boxShadow: "0 20px 60px rgba(0,0,0,0.2)"
       }}>
         <div style={{ fontSize: 56, marginBottom: 8 }}>🛒</div>
-        <h1 style={{ margin: "0 0 6px", fontSize: 26, fontWeight: 800, color: "#1a1a2e" }}>
+        <h1 style={{ margin: "0 0 6px", fontSize: 26, fontWeight: 800, color: COLORS.ink }}>
           FoodList
         </h1>
         <p style={{ margin: "0 0 32px", color: "#888", fontSize: 14 }}>

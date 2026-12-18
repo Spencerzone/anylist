@@ -124,12 +124,16 @@ export function useGroceryList(listId) {
     return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
   };
 
-  // Batch-delete every document in the history subcollection.
+  // Batch-delete every document in the history subcollection. Firestore caps a
+  // batch at 500 writes, so commit in chunks.
   const clearHistory = async () => {
     const snap = await getDocs(collection(db, "lists", listId, "history"));
-    const batch = writeBatch(db);
-    snap.docs.forEach((d) => batch.delete(d.ref));
-    await batch.commit();
+    const BATCH_LIMIT = 500;
+    for (let i = 0; i < snap.docs.length; i += BATCH_LIMIT) {
+      const batch = writeBatch(db);
+      snap.docs.slice(i, i + BATCH_LIMIT).forEach((d) => batch.delete(d.ref));
+      await batch.commit();
+    }
   };
 
   return {

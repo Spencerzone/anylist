@@ -1,11 +1,23 @@
 // src/App.js
-import { useState, useEffect, Component } from "react";
+import { useState, useEffect, Component, lazy, Suspense } from "react";
 import { useAuth } from "./hooks/useAuth";
 import { useLists } from "./hooks/useLists";
 import LoginPage from "./pages/LoginPage";
 import GroceryListPage from "./pages/GroceryListPage";
-import RecipesPage from "./pages/RecipesPage";
-import MealPlanPage from "./pages/MealPlanPage";
+import { COLORS, GRADIENTS, pageShell } from "./lib/theme";
+
+// Recipes and Meal Plan are split into their own bundles and only downloaded
+// when first opened, so the grocery list (the start page) loads faster.
+const RecipesPage = lazy(() => import("./pages/RecipesPage"));
+const MealPlanPage = lazy(() => import("./pages/MealPlanPage"));
+
+function PageLoading() {
+  return (
+    <div style={{ ...pageShell, alignItems: "center", justifyContent: "center", color: "#aaa", fontSize: 15 }}>
+      Loading…
+    </div>
+  );
+}
 
 class ErrorBoundary extends Component {
   constructor(props) { super(props); this.state = { error: null }; }
@@ -15,7 +27,7 @@ class ErrorBoundary extends Component {
     const msg = this.state.error?.message || String(this.state.error);
     const stack = this.state.error?.stack || "";
     return (
-      <div style={{minHeight:"100vh",background:"#1a1a2e",color:"#fff",
+      <div style={{minHeight:"100vh",background:COLORS.ink,color:"#fff",
         padding:24,fontFamily:"monospace",fontSize:13,overflowY:"auto"}}>
         <div style={{fontSize:22,marginBottom:12}}>💥 App Error</div>
         <div style={{background:"#c0392b",padding:"10px 14px",borderRadius:8,marginBottom:16,
@@ -28,7 +40,7 @@ class ErrorBoundary extends Component {
           {stack}
         </pre>
         <button onClick={() => window.location.reload()}
-          style={{marginTop:20,padding:"12px 24px",background:"#1aaae0",color:"#fff",
+          style={{marginTop:20,padding:"12px 24px",background:COLORS.brand,color:"#fff",
             border:"none",borderRadius:10,fontSize:15,fontWeight:700,cursor:"pointer"}}>
           Reload
         </button>
@@ -57,7 +69,7 @@ export default function App() {
     return (
       <div style={{
         minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center",
-        background: "linear-gradient(160deg, #1aaae0 0%, #0d6e9a 100%)"
+        background: GRADIENTS.splash
       }}>
         <div style={{ fontSize: 48 }}>🛒</div>
       </div>
@@ -66,19 +78,22 @@ export default function App() {
 
   if (!user) return <LoginPage onSignIn={signIn} />;
 
+  let content;
   if (page === "recipes") {
-    return <RecipesPage user={user} onNavigate={setPage} activePage={page} activeListId={activeListId}
+    content = <RecipesPage user={user} onNavigate={setPage} activePage={page} activeListId={activeListId}
       initialRecipeId={openRecipeId} onInitialRecipeHandled={() => setOpenRecipeId(null)} />;
+  } else if (page === "meal plan") {
+    content = <MealPlanPage user={user} onNavigate={setPage} activePage={page} onViewRecipe={viewRecipe} />;
+  } else {
+    content = <GroceryListPage user={user} onLogOut={logOut} onNavigate={setPage} activePage={page}
+      activeListId={activeListId} onListChange={setActiveListId} />;
   }
 
-  if (page === "meal plan") {
-    return <MealPlanPage user={user} onNavigate={setPage} activePage={page} onViewRecipe={viewRecipe} />;
-  }
-
+  // The boundary also catches a lazy page bundle that fails to download
+  // (e.g. offline), showing the Reload screen instead of a blank page.
   return (
     <ErrorBoundary>
-      <GroceryListPage user={user} onLogOut={logOut} onNavigate={setPage} activePage={page}
-        activeListId={activeListId} onListChange={setActiveListId} />
+      <Suspense fallback={<PageLoading />}>{content}</Suspense>
     </ErrorBoundary>
   );
 }
