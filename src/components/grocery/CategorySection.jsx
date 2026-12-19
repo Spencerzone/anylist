@@ -49,7 +49,7 @@ function ItemRow({ item, onToggle, onEdit, toastId }) {
               : item.checked
                 ? "#b0b0b0"
                 : COLORS.ink,
-            textDecoration: item.checked ? "line-through" : "none",
+            textDecorationLine: item.checked ? "line-through" : "none",
             textDecorationColor: justChecked ? COLORS.danger : undefined,
           }}
         >
